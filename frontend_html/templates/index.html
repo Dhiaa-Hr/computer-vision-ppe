@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafetyVision AI — Real-time PPE detection powered by YOLOv8 deep learning for industrial safety compliance monitoring.">
+    <title>SafetyVision AI | PPE Safety Intelligence Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+    <div class="dashboard">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside>
+            <div class="brand">
+                <img src="/static/assets/logo.png" alt="SafetyVision AI">
+                <div class="brand-text">
+                    <span class="brand-name">SafetyVision</span>
+                    <span class="brand-sub">AI Safety Platform</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h4>Navigation</h4>
+                <div class="nav-menu">
+                    <a href="javascript:void(0)" class="nav-item active" id="nav-home" onclick="switchTab('home')">
+                        <i data-feather="home"></i> Overview
+                    </a>
+                    <a href="javascript:void(0)" class="nav-item" id="nav-detect" onclick="switchTab('detect')">
+                        <i data-feather="scan"></i> Detection
+                    </a>
+                    <a href="javascript:void(0)" class="nav-item" id="nav-analytics" onclick="switchTab('analytics')">
+                        <i data-feather="bar-chart-2"></i> Analytics
+                    </a>
+                    <a href="javascript:void(0)" class="nav-item" id="nav-about" onclick="switchTab('about')">
+                        <i data-feather="info"></i> About
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h4>Detectable Classes (16)</h4>
+                <div class="ppe-class-grid">
+                    <span class="ppe-tag safe">Hardhat</span>
+                    <span class="ppe-tag safe">Safety Vest</span>
+                    <span class="ppe-tag safe">Mask</span>
+                    <span class="ppe-tag safe">Goggles</span>
+                    <span class="ppe-tag safe">Boots</span>
+                    <span class="ppe-tag safe">Gloves</span>
+                    <span class="ppe-tag risk">NO-Hardhat</span>
+                    <span class="ppe-tag risk">NO-Vest</span>
+                    <span class="ppe-tag risk">NO-Mask</span>
+                    <span class="ppe-tag risk">NO-Goggles</span>
+                    <span class="ppe-tag risk">NO-Boots</span>
+                    <span class="ppe-tag risk">NO-Gloves</span>
+                    <span class="ppe-tag">Person</span>
+                    <span class="ppe-tag">Safety Cone</span>
+                    <span class="ppe-tag">Machinery</span>
+                    <span class="ppe-tag">Vehicle</span>
+                </div>
+            </div>
+
+            <div class="system-status">
+                <div class="status-label">System Status</div>
+                <div class="status-row">
+                    <span class="status-dot"></span>
+                    <span>Model Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ============ MAIN CONTENT ============ -->
+        <main>
+            <header class="workspace-header">
+                <div class="header-info">
+                    <h2>PPE Safety Intelligence</h2>
+                    <p>Real-time monitoring and compliance analysis powered by YOLOv8</p>
+                </div>
+                <div class="header-controls">
+                    <div class="time-box">
+                        <div class="status-label">Local Time</div>
+                        <div id="live-clock">--:--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ========== HOME TAB ========== -->
+            <div id="tab-home" class="tab-content active">
+
+                <!-- Hero Section -->
+                <div class="hero-section reveal">
+                    <div class="hero-badge">
+                        <i data-feather="shield" style="width:14px;height:14px"></i>
+                        YOLOv8 Deep Learning Engine
+                    </div>
+                    <h1>Industrial PPE <span>AI Guardian</span></h1>
+                    <p class="hero-subtitle">
+                        Next-generation computer vision ensuring automated safety compliance across challenging industrial environments — from construction sites to manufacturing plants.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn-primary" onclick="switchTab('detect')">
+                            <i data-feather="scan" style="width:18px;height:18px"></i>
+                            Launch Detection
+                        </button>
+                        <button class="btn-outline" onclick="switchTab('analytics')">
+                            <i data-feather="trending-up" style="width:18px;height:18px"></i>
+                            View Analytics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Bar -->
+                <div class="stats-bar">
+                    <div class="stat-card reveal">
+                        <div class="stat-icon"><i data-feather="database"></i></div>
+                        <div class="stat-number" data-count="23774">0</div>
+                        <div class="stat-label">Training Images</div>
+                    </div>
+                    <div class="stat-card reveal">
+                        <div class="stat-icon"><i data-feather="layers"></i></div>
+                        <div class="stat-number" data-count="16">0</div>
+                        <div class="stat-label">Detection Classes</div>
+                    </div>
+                    <div class="stat-card reveal">
+                        <div class="stat-icon"><i data-feather="zap"></i></div>
+                        <div class="stat-number" data-count="30" data-suffix="ms">0</div>
+                        <div class="stat-label">Inference Speed</div>
+                    </div>
+                    <div class="stat-card reveal">
+                        <div class="stat-icon"><i data-feather="award"></i></div>
+                        <div class="stat-number" data-count="61" data-suffix="%">0</div>
+                        <div class="stat-label">mAP@50 Score</div>
+                    </div>
+                </div>
+
+                <!-- Feature Cards -->
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon"><i data-feather="cpu"></i></div>
+                        <h3>Real-Time Processing</h3>
+                        <p>Leveraging GPU-accelerated YOLOv8m architecture to process high-resolution imagery and video feeds with millisecond latency for instant safety monitoring.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon" style="background:var(--safe-bg);color:var(--safe)"><i data-feather="shield"></i></div>
+                        <h3>Comprehensive Recognition</h3>
+                        <p>Rigorously trained on 23,774 annotated images to identify 16 classes including missing PPE items under variable lighting, occlusions, and camera angles.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon" style="background:var(--warning-bg);color:var(--warning)"><i data-feather="alert-triangle"></i></div>
+                        <h3>Violation Detection</h3>
+                        <p>Instantly flags workers missing hardhats, safety vests, masks, goggles, boots, or gloves with color-coded bounding boxes and real-time compliance metrics.</p>
+                    </div>
+                </div>
+
+                <!-- Classes Showcase -->
+                <div class="classes-showcase reveal">
+                    <div class="section-header">
+                        <i data-feather="grid"></i>
+                        <h3>Supported Classifications</h3>
+                    </div>
+                    <p class="section-desc">16 detection targets spanning essential safety gear, violation states, and contextual objects.</p>
+
+                    <div class="class-groups">
+                        <div>
+                            <div class="class-group-title safe-title"><i data-feather="check-circle"></i> Safety Equipment</div>
+                            <div class="badge-wrap">
+                                <span class="class-badge safe">Hardhat</span>
+                                <span class="class-badge safe">Safety Vest</span>
+                                <span class="class-badge safe">Mask</span>
+                                <span class="class-badge safe">Goggles</span>
+                                <span class="class-badge safe">Boots</span>
+                                <span class="class-badge safe">Gloves</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="class-group-title risk-title"><i data-feather="alert-triangle"></i> Violations</div>
+                            <div class="badge-wrap">
+                                <span class="class-badge risk">NO-Hardhat</span>
+                                <span class="class-badge risk">NO-Safety Vest</span>
+                                <span class="class-badge risk">NO-Mask</span>
+                                <span class="class-badge risk">NO-Goggles</span>
+                                <span class="class-badge risk">NO-Boots</span>
+                                <span class="class-badge risk">NO-Gloves</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="class-group-title neutral-title"><i data-feather="crosshair"></i> Context Objects</div>
+                            <div class="badge-wrap">
+                                <span class="class-badge">Person</span>
+                                <span class="class-badge">Safety Cone</span>
+                                <span class="class-badge">Machinery</span>
+                                <span class="class-badge">Vehicle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== DETECTION TAB ========== -->
+            <div id="tab-detect" class="tab-content">
+
+                <section class="detect-stats">
+                    <div class="detect-tile">
+                        <div class="tile-label">Model Precision</div>
+                        <div class="tile-value" id="accuracy-val">0.786</div>
+                    </div>
+                    <div class="detect-tile">
+                        <div class="tile-label">Safe Items Found</div>
+                        <div class="tile-value safe" id="stat-safe">0</div>
+                    </div>
+                    <div class="detect-tile">
+                        <div class="tile-label">Violations Found</div>
+                        <div class="tile-value risk" id="stat-risk">0</div>
+                    </div>
+                    <div class="detect-tile">
+                        <div class="tile-label">Compliance Rate</div>
+                        <div class="tile-value" id="compliance-rate">--</div>
+                    </div>
+                </section>
+
+                <div class="detect-workspace">
+                    <div class="main-panel">
+                        <div class="panel-tabs">
+                            <button id="img-tab-btn" class="tab-btn active" onclick="setMode('image')">
+                                <i data-feather="image" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"></i>
+                                Image
+                            </button>
+                            <button id="vid-tab-btn" class="tab-btn" onclick="setMode('video')">
+                                <i data-feather="film" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"></i>
+                                Video
+                            </button>
+                        </div>
+
+                        <div id="drop-zone" class="drop-zone" onclick="triggerUpload()">
+                            <div class="drop-icon"><i data-feather="upload-cloud"></i></div>
+                            <h3>Drop your file here</h3>
+                            <p>or click to browse and select a file</p>
+                            <div class="file-types">Supports: JPG, PNG, MP4, AVI, MOV</div>
+                            <input type="file" id="file-input" hidden onchange="handleFileChange(event)">
+                        </div>
+
+                        <div id="loader">
+                            <div class="scan-animation">
+                                <div class="scan-line"></div>
+                                <div class="scan-corners"></div>
+                            </div>
+                            <p>Analyzing for PPE compliance...</p>
+                        </div>
+
+                        <div id="results-view" class="visual-results">
+                            <div id="img-compare" class="img-container">
+                                <div class="frame-box">
+                                    <div class="frame-tag">Original</div>
+                                    <img id="raw-img" src="" alt="Original image">
+                                </div>
+                                <div class="frame-box">
+                                    <div class="frame-tag processed">Detected</div>
+                                    <img id="proc-img" src="" alt="Processed image">
+                                </div>
+                            </div>
+                            <div id="vid-output" style="display: none;">
+                                <div class="frame-box" style="max-height: 500px;">
+                                    <div class="frame-tag processed">Processed Video</div>
+                                    <video id="proc-vid" style="width:100%;max-height:500px;object-fit:contain" controls>
+                                        <source src="" type="video/mp4">
+                                    </video>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side Panel -->
+                    <div class="side-panel">
+                        <div class="info-card">
+                            <h4>Detection Details</h4>
+                            <div class="info-list">
+                                <div class="info-row">
+                                    <span>Current Mode</span>
+                                    <strong id="current-mode">Image</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span>Last File</span>
+                                    <strong id="last-file">None</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span>Processing Time</span>
+                                    <strong id="process-time">--</strong>
+                                </div>
+                            </div>
+                            <div class="detection-log" id="log-body">
+                                <div class="empty-log">Waiting for upload...</div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h4>Quick Tips</h4>
+                            <ul class="tips-list">
+                                <li>Use clear, well-lit images for best results</li>
+                                <li>Short videos process faster than long ones</li>
+                                <li>Green boxes = safe, Red boxes = violations</li>
+                                <li>Review the detection log for detailed results</li>
+                            </ul>
+                            <button class="btn-reset" onclick="resetUI()">
+                                <i data-feather="refresh-cw" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"></i>
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== ANALYTICS TAB ========== -->
+            <div id="tab-analytics" class="tab-content">
+                <div class="analytics-grid">
+                    <div class="metric-card reveal">
+                        <div class="metric-title">mAP@50</div>
+                        <div class="metric-value" id="m-map50">0.614</div>
+                        <div class="metric-bar"><div class="metric-fill" data-width="61.4"></div></div>
+                    </div>
+                    <div class="metric-card reveal">
+                        <div class="metric-title">Precision</div>
+                        <div class="metric-value" id="m-precision">0.786</div>
+                        <div class="metric-bar"><div class="metric-fill" data-width="78.6"></div></div>
+                    </div>
+                    <div class="metric-card reveal">
+                        <div class="metric-title">Recall</div>
+                        <div class="metric-value" id="m-recall">0.537</div>
+                        <div class="metric-bar"><div class="metric-fill" data-width="53.7"></div></div>
+                    </div>
+                    <div class="metric-card reveal">
+                        <div class="metric-title">F1 Score</div>
+                        <div class="metric-value" id="m-f1">0.638</div>
+                        <div class="metric-bar"><div class="metric-fill" data-width="63.8"></div></div>
+                    </div>
+                </div>
+
+                <div class="chart-section reveal">
+                    <div class="chart-header">
+                        <h3><i data-feather="trending-up" style="width:20px;height:20px;vertical-align:-3px;margin-right:6px;color:var(--primary-light)"></i> Training Progress</h3>
+                        <div class="chart-legend">
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div> mAP@50</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--safe)"></div> Precision</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div> Recall</div>
+                        </div>
+                    </div>
+                    <canvas id="training-chart"></canvas>
+                </div>
+
+                <div class="model-details-grid">
+                    <div class="detail-card reveal">
+                        <h4><i data-feather="cpu"></i> Model Architecture</h4>
+                        <ul class="detail-list">
+                            <li><span>Architecture</span> <span>YOLOv8m (Medium)</span></li>
+                            <li><span>Input Resolution</span> <span>640 × 640 px</span></li>
+                            <li><span>Parameters</span> <span>~25.9M</span></li>
+                            <li><span>Model Size</span> <span>~50 MB</span></li>
+                            <li><span>Framework</span> <span>PyTorch / Ultralytics</span></li>
+                        </ul>
+                    </div>
+                    <div class="detail-card reveal">
+                        <h4><i data-feather="database"></i> Training Configuration</h4>
+                        <ul class="detail-list">
+                            <li><span>Dataset Size</span> <span>23,774 images</span></li>
+                            <li><span>Total Classes</span> <span>16</span></li>
+                            <li><span>Training Epochs</span> <span>50</span></li>
+                            <li><span>Batch Size</span> <span>16</span></li>
+                            <li><span>Optimizer</span> <span>SGD (auto)</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== ABOUT TAB ========== -->
+            <div id="tab-about" class="tab-content">
+                <div class="about-hero reveal">
+                    <h2>About SafetyVision AI</h2>
+                    <p>
+                        SafetyVision AI is a production-ready computer vision platform that uses deep learning to monitor personal protective equipment (PPE) compliance in real-time. Built with YOLOv8, it detects hardhats, safety vests, masks, goggles, boots, and gloves — and flags violations instantly for safety supervisors across industrial environments.
+                    </p>
+                </div>
+
+                <div class="arch-section">
+                    <h3><i data-feather="git-merge" style="width:20px;height:20px"></i> How It Works</h3>
+                    <div class="arch-flow">
+                        <div class="arch-step reveal">
+                            <div class="arch-step-num">1</div>
+                            <h4>Upload Media</h4>
+                            <p>Upload an image or video from a construction site, factory, or warehouse.</p>
+                        </div>
+                        <div class="arch-step reveal">
+                            <div class="arch-step-num">2</div>
+                            <h4>AI Processing</h4>
+                            <p>YOLOv8 analyzes every frame, detecting people and their protective equipment.</p>
+                        </div>
+                        <div class="arch-step reveal">
+                            <div class="arch-step-num">3</div>
+                            <h4>Violation Detection</h4>
+                            <p>Missing PPE items are flagged with red bounding boxes and logged in real-time.</p>
+                        </div>
+                        <div class="arch-step reveal">
+                            <div class="arch-step-num">4</div>
+                            <h4>Safety Report</h4>
+                            <p>Review compliance metrics, detection logs, and annotated output media.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-section">
+                    <h3><i data-feather="layers" style="width:20px;height:20px"></i> Technology Stack</h3>
+                    <div class="tech-grid">
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">🧠</span>
+                            <h4>YOLOv8</h4>
+                            <p>Object Detection Engine</p>
+                        </div>
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">🔥</span>
+                            <h4>PyTorch</h4>
+                            <p>Deep Learning Framework</p>
+                        </div>
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">⚡</span>
+                            <h4>FastAPI</h4>
+                            <p>Backend Web Server</p>
+                        </div>
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">👁️</span>
+                            <h4>OpenCV</h4>
+                            <p>Image/Video Processing</p>
+                        </div>
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">🎯</span>
+                            <h4>CUDA</h4>
+                            <p>GPU Acceleration</p>
+                        </div>
+                        <div class="tech-card reveal">
+                            <span class="tech-emoji">📊</span>
+                            <h4>Roboflow</h4>
+                            <p>Dataset Management</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="classes-showcase reveal" style="margin-top:2rem;">
+                    <div class="section-header">
+                        <i data-feather="award"></i>
+                        <h3>Project Highlights</h3>
+                    </div>
+                    <p class="section-desc">Key capabilities and technical achievements of this platform.</p>
+                    <div class="class-groups" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                        <div>
+                            <div class="class-group-title safe-title"><i data-feather="check-circle"></i> Capabilities</div>
+                            <div class="badge-wrap">
+                                <span class="class-badge safe">Real-Time Detection</span>
+                                <span class="class-badge safe">GPU Accelerated</span>
+                                <span class="class-badge safe">Image & Video</span>
+                                <span class="class-badge safe">Color-Coded Output</span>
+                                <span class="class-badge safe">Compliance Tracking</span>
+                                <span class="class-badge safe">Production Ready</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="class-group-title neutral-title"><i data-feather="map-pin"></i> Target Industries</div>
+                            <div class="badge-wrap">
+                                <span class="class-badge">Construction Sites</span>
+                                <span class="class-badge">Manufacturing Plants</span>
+                                <span class="class-badge">Warehouses</span>
+                                <span class="class-badge">Mining Operations</span>
+                                <span class="class-badge">Healthcare Facilities</span>
+                                <span class="class-badge">Oil & Gas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

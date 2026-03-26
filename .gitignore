@@ -1,0 +1,25 @@
+# Environments
+venv_ppe/
+env/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large files / YOLO weights / Results
+*.pt
+runs/
+ppe_results/
+
+# Datasets (Assuming this contains many images)
+ppe-detection-2/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+
+# OS generated files
+.DS_Store
+Thumbs.db

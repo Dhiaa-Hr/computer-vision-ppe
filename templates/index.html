@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyVision | PPE Safety Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <aside>
+            <div class="brand">
+                <img src="/static/assets/logo.png" alt="SafetyVision AI">
+                <span>SafetyVision PPE</span>
+            </div>
+
+            <nav class="sidebar-block">
+                <h4>Modules</h4>
+                <div class="nav-menu">
+                    <a href="#" class="nav-item active"><i data-feather="camera"></i> PPE Detection</a>
+                    <a href="#" class="nav-item"><i data-feather="shield"></i> Safety Monitoring</a>
+                    <a href="#" class="nav-item"><i data-feather="bar-chart-2"></i> Site Overview</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-block">
+                <h4>Supported PPE</h4>
+                <ul class="ppe-list">
+                    <li>Hardhat</li>
+                    <li>Safety Vest</li>
+                    <li>Mask</li>
+                    <li>Goggles</li>
+                    <li>Boots</li>
+                    <li>Gloves</li>
+                </ul>
+            </div>
+
+            <div class="status-box">
+                <div class="small-label">System Status</div>
+                <div class="status-row">
+                    <span class="status-dot"></span>
+                    <span>Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <header class="workspace-header">
+                <div class="header-info">
+                    <h2>PPE Safety Monitoring Dashboard</h2>
+                    <p>Professional monitoring for industrial PPE compliance.</p>
+                </div>
+                <div class="status-indicator">
+                    <div class="time-box">
+                        <div class="small-label">Local Time</div>
+                        <div id="live-clock">--:--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-tile">
+                    <div class="tile-label">Model Accuracy</div>
+                    <div class="tile-value" id="accuracy-val">0.786</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="tile-label">Safe Items</div>
+                    <div class="tile-value" id="stat-safe">0</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="tile-label">Violations</div>
+                    <div class="tile-value risk" id="stat-risk">0</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="tile-label">Compliance Rate</div>
+                    <div class="tile-value safe" id="compliance-rate">--</div>
+                </div>
+            </section>
+
+            <div class="workspace-grid">
+                <div class="main-view">
+                    <div class="view-header">
+                        <button id="img-tab-btn" class="view-tab active" onclick="setMode('image')">Image Analysis</button>
+                        <button id="vid-tab-btn" class="view-tab" onclick="setMode('video')">Video Analysis</button>
+                    </div>
+
+                    <div id="drop-zone" class="drop-zone" onclick="triggerUpload()">
+                        <i data-feather="camera"></i>
+                        <h3>Upload an image or video</h3>
+                        <p>Click to select a file and start PPE detection.</p>
+                        <input type="file" id="file-input" hidden onchange="handleFileChange(event)">
+                    </div>
+
+                    <div id="loader">
+                        <div class="scan-line"></div>
+                        <p>Processing file...</p>
+                    </div>
+
+                    <div id="results-view" class="visual-results">
+                        <div id="img-compare" class="img-container">
+                            <div class="frame-box">
+                                <div class="tag">Original</div>
+                                <img id="raw-img" src="">
+                            </div>
+                            <div class="frame-box">
+                                <div class="tag tag-green">Detected Output</div>
+                                <img id="proc-img" src="">
+                            </div>
+                        </div>
+                        <div id="vid-output" style="display: none;">
+                            <div class="frame-box" style="max-height: 500px;">
+                                <div class="tag tag-green">Processed Video</div>
+                                <video id="proc-vid" style="height: 100%; object-fit: contain;" controls>
+                                    <source src="" type="video/mp4">
+                                </video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Panel -->
+                <div class="side-panel">
+                    <div class="panel-card">
+                        <h4>Detection Details</h4>
+                        <div class="info-list">
+                            <div class="info-row">
+                                <span>Current Mode</span>
+                                <strong id="current-mode">Image</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>Last File</span>
+                                <strong id="last-file">None</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>Processing Time</span>
+                                <strong id="process-time">--</strong>
+                            </div>
+                        </div>
+
+                        <div class="detection-log" id="log-body">
+                            <div class="empty-log">
+                                Waiting for upload...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card muted">
+                        <h4>Useful Tips</h4>
+                        <ul class="tips-list">
+                            <li>Use clear, well-lit site images for best results.</li>
+                            <li>Use short videos to speed up processing.</li>
+                            <li>Review violation logs after each scan.</li>
+                        </ul>
+                        <button class="btn-reset" onclick="resetUI()">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-GB', { hour12: false });
+            document.getElementById('live-clock').innerText = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
